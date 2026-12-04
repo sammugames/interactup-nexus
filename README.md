@@ -17,7 +17,7 @@ Built for the **InteractUp Nexus National Hackathon 2026** (Website Reimaginatio
 ## ⚙️ Local Setup
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/sammugames/interactup-nexus.git
    cd interactup-nexus
    ```
 2. Install dependencies:
