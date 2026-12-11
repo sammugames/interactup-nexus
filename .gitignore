@@ -3,3 +3,7 @@ node_modules/
 uploads/
 .DS_Store
 npm-debug.log*
+
+# Private Firebase credentials
+*service-account*.json
+firebase-adminsdk*.json
