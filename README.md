@@ -5,7 +5,7 @@ A Node.js + Express + Socket.IO community and games foundation using **Cloud Fir
 ## Local setup (Termux / Linux)
 
 1. Use Node.js 20 or newer.
-2. Create a private Firebase service-account key in Firebase Console → Project settings → Service accounts. Keep the downloaded JSON outside this repository.
+2. In Firebase Console, make sure the Firestore database has been created (Build → Firestore Database). Then create a private Firebase service-account key in Project settings → Service accounts. Keep the downloaded JSON outside this repository.
 3. Copy `.env.example` to `.env`. Set `FIREBASE_PROJECT_ID=sammugames-38bc8`, `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of the private JSON key, and set a random `JWT_SECRET` with at least 32 characters.
 4. Run `npm install`.
 5. Run `npm run check`, then `npm start`.
