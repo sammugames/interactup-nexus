@@ -298,6 +298,21 @@
     const node = document.createElement("div"); node.className = "ai-message" + (kind ? " " + kind : ""); node.textContent = text;
     $("#aiMessages").append(node); $("#aiMessages").scrollTop = $("#aiMessages").scrollHeight; return node;
   }
+  $("#aiImageForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const prompt = $("#aiImagePrompt").value.trim();
+    if (!prompt) return;
+    if (!state.user) { toast("Sign in to generate images."); openModal("authModal"); return; }
+    $("#aiImagePrompt").value = "";
+    const pending = addAiMessage("Creating your image...", "");
+    try {
+      const data = await api("/api/ai/image", { method: "POST", body: JSON.stringify({ prompt }) });
+      pending.textContent = "";
+      const image = document.createElement("img");
+      image.src = data.image; image.alt = "AI-generated image"; image.style.cssText = "display:block;max-width:100%;border-radius:10px;margin-top:6px";
+      pending.append(image);
+    } catch (err) { pending.textContent = err.message; pending.style.borderColor = "#e9828a88"; }
+  });
   $$(".prompt-chips button").forEach(button => button.addEventListener("click", () => { $("#aiInput").value = button.textContent; $("#aiForm").requestSubmit(); }));
 
   async function init() {
