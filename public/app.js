@@ -198,10 +198,43 @@
         const title = document.createElement("h3"); title.textContent = game.name;
         const desc = document.createElement("p"); desc.textContent = game.description;
         const tag = document.createElement("span"); tag.className = "pill"; tag.textContent = game.status.toUpperCase();
-        card.append(art, title, desc, tag); $("#gameGrid").append(card);
+        card.append(art, title, desc, tag);
+        if (game.id === "cosmic-click") {
+          const play = document.createElement("button"); play.className = "btn btn-primary btn-small"; play.textContent = "Play now ↗";
+          play.addEventListener("click", () => { resetCosmic(); openModal("gameModal"); });
+          card.append(play);
+        }
+        $("#gameGrid").append(card);
       });
     } catch (e) { toast(e.message, true); }
   }
+  let cosmicTimer = null, cosmicStartAt = 0, cosmicClicks = 0;
+  function resetCosmic() {
+    if (cosmicTimer) clearInterval(cosmicTimer);
+    cosmicTimer = null; cosmicClicks = 0; cosmicStartAt = 0;
+    $("#cosmicTime").textContent = "10.0s"; $("#cosmicScore").textContent = "0";
+    $("#cosmicStart").disabled = false; $("#cosmicClick").disabled = true;
+    $("#cosmicResult").textContent = "Ready when you are, explorer.";
+  }
+  function startCosmic() {
+    resetCosmic(); cosmicStartAt = Date.now();
+    $("#cosmicStart").disabled = true; $("#cosmicClick").disabled = false;
+    $("#cosmicResult").textContent = "GO GO GO!";
+    cosmicTimer = setInterval(() => {
+      const left = Math.max(0, 10000 - (Date.now() - cosmicStartAt));
+      $("#cosmicTime").textContent = (left / 1000).toFixed(1) + "s";
+      if (!left) {
+        clearInterval(cosmicTimer); cosmicTimer = null; $("#cosmicClick").disabled = true;
+        $("#cosmicResult").textContent = "You scored " + cosmicClicks + " clicks! Your score is saved on this device.";
+        try { const best = Math.max(Number(localStorage.getItem("sammu-cosmic-best") || 0), cosmicClicks); localStorage.setItem("sammu-cosmic-best", String(best)); $("#cosmicResult").textContent += " Personal best: " + best + "."; } catch {}
+      }
+    }, 80);
+  }
+  $("#cosmicStart").addEventListener("click", startCosmic);
+  $("#cosmicClick").addEventListener("click", () => {
+    if (!cosmicStartAt || Date.now() - cosmicStartAt >= 10000) return;
+    cosmicClicks++; $("#cosmicScore").textContent = String(cosmicClicks);
+  });
   async function loadLeaderboard() {
     try {
       const data = await api("/api/leaderboard"); const target = $("#leaderboardList"); target.replaceChildren();
