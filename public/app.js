@@ -2,7 +2,7 @@
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const state = { user: null, guest: true, authMode: "register", rooms: [], socket: null, activeRoom: null };
+  const state = { user: null, guest: true, guestName: "Explorer", rooms: [], socket: null, activeRoom: null };
   const avatarColors = { violet: "linear-gradient(140deg,#a78bfa,#4b54b7)", blue: "linear-gradient(140deg,#70c5ff,#3157a7)", pink: "linear-gradient(140deg,#ff9bd2,#8147ad)", green: "linear-gradient(140deg,#6ee7b7,#287a75)", orange: "linear-gradient(140deg,#ffc078,#bd563b)" };
   async function api(url, options = {}) {
     const config = { credentials: "same-origin", ...options, headers: { ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(options.headers || {}) } };
@@ -25,16 +25,16 @@
   }
   function setUser(user) {
     state.user = user || null; state.guest = !user;
-    const name = user ? user.username : "Guest explorer";
+    const name = user ? user.username : state.guestName;
     $("#miniName").textContent = name; $("#miniStatus").textContent = user ? "Level " + user.level + " explorer" : "Browsing as guest";
     $("#miniAvatar").replaceWith(avatarNode(user || { username: "G" }, "avatar avatar-small"));
     $("#miniAvatar").id = "miniAvatar";
     $("#topAvatar").textContent = name.slice(0, 1).toUpperCase();
     if (user && user.avatarUrl) { $("#topAvatar").style.backgroundImage = "url('" + user.avatarUrl + "')"; $("#topAvatar").style.backgroundSize = "cover"; }
     else { $("#topAvatar").style.backgroundImage = ""; $("#topAvatar").style.background = avatarColors[user?.avatar] || avatarColors.violet; }
-    $("#authOpen").textContent = user ? "Sign out" : "Sign in";
-    $("#profileName").textContent = name; $("#profileHandle").textContent = "@" + (user ? user.username : "guest");
-    $("#profileBio").textContent = user?.bio || (user ? "An explorer in the Sammu Universe." : "A new explorer in the Sammu Universe.");
+    $("#authOpen").textContent = "Change name";
+    $("#profileName").textContent = name; $("#profileHandle").textContent = "@" + (user ? user.username : state.guestName);
+    $("#profileBio").textContent = user?.bio || (user ? "An explorer in the Sammu Universe." : "Playing as " + state.guestName + ".");
     $("#profileLevel").textContent = user ? "LEVEL " + user.level + " · " + user.xp + " XP" : "GUEST EXPLORER";
     $("#profileAvatar").textContent = name.slice(0, 1).toUpperCase();
     $("#profileAvatar").style.background = avatarColors[user?.avatar] || avatarColors.violet;
@@ -50,7 +50,7 @@
   }
   function connectSocket() {
     if (!window.io) return;
-    state.socket = io({ auth: { guestName: state.user?.username || "Guest explorer" } });
+    state.socket = io({ auth: { guestName: state.user?.username || state.guestName } });
     state.socket.on("connect", () => { $("#connectionText").textContent = "Universe connected"; });
     state.socket.on("disconnect", () => { $("#connectionText").textContent = "Reconnecting"; });
     state.socket.on("connect_error", () => { $("#connectionText").textContent = "Connection issue"; });
@@ -79,33 +79,27 @@
     if (closer) closeModal(closer.dataset.close);
   });
   $("#mobileMenu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-  $("#authOpen").addEventListener("click", async () => {
-    if (state.user) {
-      try { await api("/api/auth/logout", { method: "POST" }); setUser(null); toast("Signed out. See you next time!"); }
-      catch (e) { toast(e.message, true); }
-    } else { setAuthMode("register"); openModal("authModal"); }
+  $("#authOpen").addEventListener("click", () => {
+    $("#authUsername").value = state.guestName;
+    openModal("authModal");
+    $("#authUsername").focus();
   });
-  $("#guestRegisterBtn").addEventListener("click", () => { setAuthMode("register"); openModal("authModal"); });
-  $("#continueGuest").addEventListener("click", () => { closeModal("authModal"); setUser(null); toast("Welcome to the universe, explorer."); });
-  function setAuthMode(mode) {
-    state.authMode = mode;
-    $$(".auth-tabs button").forEach(b => b.classList.toggle("selected", b.dataset.authTab === mode));
-    $("#authTitle").innerHTML = mode === "register" ? 'Create your <span>Sammu ID.</span>' : 'Welcome <span>back.</span>';
-    $("#authSubtitle").textContent = mode === "register" ? "One username. Your own corner of the universe." : "Your universe is waiting.";
-    $("#emailField").hidden = mode !== "register";
-    $("#authPassword").autocomplete = mode === "register" ? "new-password" : "current-password";
-    $("#authPassword").minLength = mode === "register" ? 10 : 1;
-    $("#authSubmit").textContent = mode === "register" ? "Create my account ↗" : "Sign in ↗";
-  }
-  $$(".auth-tabs button").forEach(b => b.addEventListener("click", () => setAuthMode(b.dataset.authTab)));
-  $("#authForm").addEventListener("submit", async e => {
+  $("#guestRegisterBtn").addEventListener("click", () => {
+    $("#authUsername").value = state.guestName;
+    openModal("authModal");
+  });
+  $("#authForm").addEventListener("submit", e => {
     e.preventDefault();
-    const mode = state.authMode;
-    try {
-      const data = await api("/api/auth/" + mode, { method: "POST", body: JSON.stringify({ username: $("#authUsername").value, password: $("#authPassword").value }) });
-      setUser(data.user); closeModal("authModal"); toast(mode === "register" ? "Your Sammu ID is ready!" : "Welcome back, " + data.user.username + "!");
-      $("#authForm").reset();
-    } catch (err) { toast(err.message, true); }
+    const username = $("#authUsername").value.trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+      toast("Use 3–20 letters, numbers or underscores.", true);
+      return;
+    }
+    state.guestName = username;
+    try { localStorage.setItem("sammu-guest-name", username); } catch {}
+    closeModal("authModal");
+    setUser(null);
+    toast("Welcome, " + username + "! You're in. ✨");
   });
   async function loadRooms() {
     try {
@@ -329,8 +323,8 @@
       $("#statPlayers").textContent = "—"; $("#statRooms").textContent = "—";
       if (status.database) { const rooms = await api("/api/rooms"); $("#statRooms").textContent = rooms.rooms.length; state.rooms = rooms.rooms; renderRooms(state.rooms.slice(0, 3), $("#homeServers")); }
     } catch {}
-    try { const data = await api("/api/me"); setUser(data.user); }
-    catch { setUser(null); }
+    try { state.guestName = localStorage.getItem("sammu-guest-name") || "Explorer"; } catch { state.guestName = "Explorer"; }
+    setUser(null);
     if (!state.rooms.length) loadRooms();
   }
   init();
