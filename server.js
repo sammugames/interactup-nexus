@@ -75,6 +75,17 @@ async function auth(req, res, next) {
     return res.status(401).json({ error: "Please sign in again." });
   }
 }
+async function optionalAuth(req, _res, next) {
+  try {
+    const token = req.cookies.sammu_session || (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+    if (token) {
+      const payload = jwt.verify(token, JWT_SECRET, { issuer: "sammu-games" });
+      const user = await getUser(payload.sub);
+      if (user && !user.deletedAt) req.user = user;
+    }
+  } catch {}
+  next();
+}
 function staff(req, res, next) {
   if (!["admin", "moderator"].includes(req.user.role)) return res.status(403).json({ error: "Staff access required." });
   next();
@@ -150,9 +161,13 @@ app.post("/api/auth/logout", (_req, res) => {
 });
 app.get("/api/me", auth, (req, res) => res.json({ user: safeUser(req.user) }));
 
-app.get("/api/rooms", asyncRoute(async (_req, res) => {
+app.get("/api/rooms", optionalAuth, asyncRoute(async (req, res) => {
   const snap = await rooms.where("visibility", "==", "public").limit(50).get();
   const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (req.user) {
+    const ownPrivate = await rooms.where("ownerId", "==", req.user.id).where("visibility", "==", "private").limit(20).get();
+    ownPrivate.docs.forEach(d => list.push({ id: d.id, ...d.data() }));
+  }
   const counts = await Promise.all(list.map(r => io.in("room:" + r.id).fetchSockets().then(s => s.length)));
   res.json({ rooms: list.map((r, i) => roomView(r, counts[i])) });
 }));
@@ -265,9 +280,9 @@ app.get("/api/notifications", auth, asyncRoute(async (req, res) => {
   res.json({ notifications: items });
 }));
 app.post("/api/notifications/read", auth, asyncRoute(async (req, res) => {
-  const snap = await notifications.where("userId", "==", req.user.id).where("read", "==", false).limit(400).get();
+  const snap = await notifications.where("userId", "==", req.user.id).limit(400).get();
   const batch = db.batch();
-  snap.docs.forEach(d => batch.update(d.ref, { read: true }));
+  snap.docs.filter(d => !d.data().read).forEach(d => batch.update(d.ref, { read: true }));
   await batch.commit();
   res.json({ ok: true });
 }));
