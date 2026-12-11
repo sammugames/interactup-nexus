@@ -2,7 +2,7 @@
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const state = { user: null, guest: true, authMode: "register", rooms: [], socket: null, activeRoom: null, googleCredential: null };
+  const state = { user: null, guest: true, authMode: "register", rooms: [], socket: null, activeRoom: null };
   const avatarColors = { violet: "linear-gradient(140deg,#a78bfa,#4b54b7)", blue: "linear-gradient(140deg,#70c5ff,#3157a7)", pink: "linear-gradient(140deg,#ff9bd2,#8147ad)", green: "linear-gradient(140deg,#6ee7b7,#287a75)", orange: "linear-gradient(140deg,#ffc078,#bd563b)" };
   async function api(url, options = {}) {
     const config = { credentials: "same-origin", ...options, headers: { ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(options.headers || {}) } };
@@ -107,31 +107,6 @@
       $("#authForm").reset();
     } catch (err) { toast(err.message, true); }
   });
-  $("#googleButton").textContent = "Google sign-in is optional and can be enabled by the site admin.";
-  async function initGoogle() {
-    try {
-      const status = await api("/api/status");
-      if (!status.googleEnabled || !window.google?.accounts?.id) return;
-      window.google.accounts.id.initialize({ client_id: status.googleClientId, callback: async response => {
-        state.googleCredential = response.credential;
-        await googleLogin(response.credential, "");
-      }});
-      window.google.accounts.id.renderButton($("#googleButton"), { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width: 280 });
-    } catch {}
-  }
-  async function googleLogin(credential, username) {
-    try {
-      const data = await api("/api/auth/google", { method: "POST", body: JSON.stringify({ credential, username }) });
-      setUser(data.user); closeModal("authModal"); toast("Google sign-in complete. Welcome!");
-    } catch (e) {
-      if (e.message.includes("Choose your permanent") || e.message.includes("username is unavailable")) {
-        const chosen = window.prompt("Choose your permanent Sammu username (3–20 letters, numbers or underscores):");
-        if (chosen) await googleLogin(credential, chosen);
-        else toast("Choose a Sammu username to finish registration.", true);
-      } else toast(e.message, true);
-    }
-  }
-
   async function loadRooms() {
     try {
       const data = await api("/api/rooms"); state.rooms = data.rooms;
@@ -353,7 +328,6 @@
       const status = await api("/api/status");
       $("#statPlayers").textContent = "—"; $("#statRooms").textContent = "—";
       if (status.database) { const rooms = await api("/api/rooms"); $("#statRooms").textContent = rooms.rooms.length; state.rooms = rooms.rooms; renderRooms(state.rooms.slice(0, 3), $("#homeServers")); }
-      await initGoogle();
     } catch {}
     try { const data = await api("/api/me"); setUser(data.user); }
     catch { setUser(null); }
