@@ -11,7 +11,6 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const multer = require("multer");
-const { OAuth2Client } = require("google-auth-library");
 const { Server } = require("socket.io");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -20,7 +19,6 @@ const isProd = process.env.NODE_ENV === "production";
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.APP_ORIGIN || false, credentials: true }, maxHttpBufferSize: 1e6 });
-const googleClient = process.env.GOOGLE_CLIENT_ID ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID) : null;
 
 if (JWT_SECRET.length < 32) { console.error("JWT_SECRET must be at least 32 characters."); process.exit(1); }
 if (!process.env.MONGODB_URI) { console.error("MONGODB_URI is required."); process.exit(1); }
@@ -35,7 +33,6 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads"), { maxAge: "7
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true, minlength: 3, maxlength: 20, match: /^[a-zA-Z0-9_]+$/ },
   passwordHash: { type: String, select: false },
-  googleSub: { type: String, unique: true, sparse: true, select: false },
   email: { type: String, lowercase: true, trim: true, select: false },
   avatar: { type: String, default: "violet" }, avatarUrl: { type: String, default: "" },
   bio: { type: String, maxlength: 160, default: "" },
@@ -106,7 +103,7 @@ async function notify(userId, type, text) {
 }
 function roomView(room, count = 0) { return { id: String(room._id), name: room.name, description: room.description, visibility: room.visibility, icon: room.icon, members: count }; }
 
-app.get("/api/status", (_req, res) => res.json({ ok: true, database: mongoose.connection.readyState === 1, googleEnabled: !!googleClient, googleClientId: process.env.GOOGLE_CLIENT_ID || "", aiEnabled: !!(process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) }));
+app.get("/api/status", (_req, res) => res.json({ ok: true, database: mongoose.connection.readyState === 1, aiEnabled: !!(process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) }));
 app.post("/api/auth/register", authLimit, async (req, res) => {
   try {
     const username = cleanUsername(req.body.username), password = String(req.body.password || ""), email = String(req.body.email || "").trim().toLowerCase();
@@ -124,22 +121,6 @@ app.post("/api/auth/login", authLimit, async (req, res) => {
     if (!user || !user.passwordHash || !(await bcrypt.compare(String(req.body.password || ""), user.passwordHash))) return res.status(401).json({ error: "Username or password is incorrect." });
     setAuth(res, user); res.json({ user: safeUser(user) });
   } catch (e) { console.error("login:", e.message); res.status(500).json({ error: "Sign-in failed." }); }
-});
-app.post("/api/auth/google", authLimit, async (req, res) => {
-  if (!googleClient) return res.status(503).json({ error: "Google sign-in is not configured yet." });
-  try {
-    const ticket = await googleClient.verifyIdToken({ idToken: String(req.body.credential || ""), audience: process.env.GOOGLE_CLIENT_ID });
-    const payload = ticket.getPayload();
-    if (!payload || !payload.sub || !payload.email_verified) return res.status(401).json({ error: "Google account could not be verified." });
-    let user = await User.findOne({ googleSub: payload.sub }).select("+googleSub");
-    if (!user) {
-      const proposed = cleanUsername(req.body.username);
-      if (!/^[a-z0-9_]{3,20}$/.test(proposed)) return res.status(409).json({ needsUsername: true, error: "Choose your permanent Sammu username to finish Google registration." });
-      if (await User.exists({ username: proposed }) || await ReservedUsername.exists({ username: proposed })) return res.status(409).json({ needsUsername: true, error: "That username is unavailable. Choose another." });
-      user = await User.create({ username: proposed, googleSub: payload.sub, email: payload.email, role: process.env.ADMIN_USERNAME && proposed === cleanUsername(process.env.ADMIN_USERNAME) ? "admin" : "user" });
-    }
-    setAuth(res, user); res.json({ user: safeUser(user) });
-  } catch (e) { console.error("google auth:", e.message); res.status(401).json({ error: "Google sign-in could not be completed." }); }
 });
 app.post("/api/auth/logout", (_req, res) => { res.clearCookie("sammu_session", { httpOnly: true, secure: isProd, sameSite: "lax", path: "/" }); res.json({ ok: true }); });
 app.get("/api/me", auth, (req, res) => res.json({ user: safeUser(req.user) }));
