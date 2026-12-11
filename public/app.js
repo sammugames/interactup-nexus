@@ -102,7 +102,7 @@
     e.preventDefault();
     const mode = state.authMode;
     try {
-      const data = await api("/api/auth/" + mode, { method: "POST", body: JSON.stringify({ username: $("#authUsername").value, password: $("#authPassword").value, email: $("#authEmail").value }) });
+      const data = await api("/api/auth/" + mode, { method: "POST", body: JSON.stringify({ username: $("#authUsername").value, password: $("#authPassword").value }) });
       setUser(data.user); closeModal("authModal"); toast(mode === "register" ? "Your Sammu ID is ready!" : "Welcome back, " + data.user.username + "!");
       $("#authForm").reset();
     } catch (err) { toast(err.message, true); }
