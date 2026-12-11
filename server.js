@@ -77,7 +77,7 @@ async function auth(req, res, next) {
 }
 async function optionalAuth(req, _res, next) {
   try {
-    const token = req.cookies.sammu_session || (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+    const token = req.cookies.sammu_session || (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     if (token) {
       const payload = jwt.verify(token, JWT_SECRET, { issuer: "sammu-games" });
       const user = await getUser(payload.sub);
