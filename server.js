@@ -165,8 +165,8 @@ app.get("/api/rooms", optionalAuth, asyncRoute(async (req, res) => {
   const snap = await rooms.where("visibility", "==", "public").limit(50).get();
   const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   if (req.user) {
-    const ownPrivate = await rooms.where("ownerId", "==", req.user.id).where("visibility", "==", "private").limit(20).get();
-    ownPrivate.docs.forEach(d => list.push({ id: d.id, ...d.data() }));
+    const owned = await rooms.where("ownerId", "==", req.user.id).limit(20).get();
+    owned.docs.filter(d => d.data().visibility === "private").forEach(d => list.push({ id: d.id, ...d.data() }));
   }
   const counts = await Promise.all(list.map(r => io.in("room:" + r.id).fetchSockets().then(s => s.length)));
   res.json({ rooms: list.map((r, i) => roomView(r, counts[i])) });
