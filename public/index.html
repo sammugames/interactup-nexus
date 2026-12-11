@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090711">
+  <meta name="description" content="Enter Sammu Universe — play, connect, chat and explore.">
+  <meta property="og:title" content="Sammu Games 2.0">
+  <meta property="og:description" content="Your universe. Your games. Your people.">
+  <title>Sammu Games 2.0 — Enter the Universe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="home"><span class="brand-mark">S</span><span>SAMMU<span class="brand-light">GAMES</span><small>YOUR UNIVERSE</small></span></a>
+      <div class="side-label">UNIVERSE</div>
+      <nav class="main-nav">
+        <button class="nav-link active" data-page="home"><span>⌂</span> Home</button>
+        <button class="nav-link" data-page="servers"><span>◈</span> Servers <i class="live-dot"></i></button>
+        <button class="nav-link" data-page="games"><span>▣</span> Game World</button>
+        <button class="nav-link" data-page="friends"><span>♧</span> Friends</button>
+        <button class="nav-link" data-page="leaderboard"><span>♜</span> Leaderboards</button>
+        <button class="nav-link" data-page="notifications"><span>♢</span> Notifications <b class="nav-count" id="notifCount"></b></button>
+      </nav>
+      <div class="side-label side-label-spaced">YOUR SPACE</div>
+      <nav class="main-nav">
+        <button class="nav-link" data-page="ai"><span>✳</span> Sammu AI <em>BETA</em></button>
+        <button class="nav-link" data-page="profile"><span>◎</span> My Profile</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="status-card"><span class="live-dot"></span><span><b id="connectionText">Connecting</b><small>Universe network</small></span></div>
+        <button class="user-mini" id="userMini"><span class="avatar avatar-small" id="miniAvatar">S</span><span><b id="miniName">Guest explorer</b><small id="miniStatus">Browsing as guest</small></span><span class="mini-more">•••</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>UNIVERSE</span><b>/</b><strong id="pageTitle">Home</strong></div>
+        <div class="top-actions"><button class="icon-btn" data-page="notifications" aria-label="Notifications">♢<i id="topNotifDot"></i></button><button class="top-avatar" data-page="profile" id="topAvatar">G</button><button class="btn btn-outline btn-small" id="authOpen">Sign in</button></div>
+      </header>
+
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> THE NEXT LEVEL STARTS HERE</div>
+            <h1>ENTER THE<br><span>SAMMU</span> UNIVERSE<span class="hero-period">.</span></h1>
+            <p>Find your people. Discover new worlds. Play your way. Your next adventure is one portal away.</p>
+            <div class="hero-actions"><button class="btn btn-primary" data-page="servers">Explore servers <span>↗</span></button><button class="btn btn-ghost" data-page="games">Discover games <span>→</span></button></div>
+            <div class="hero-proof"><div class="proof-avatars"><span>✦</span><span>◉</span><span>✧</span><span>+</span></div><span>One universe. Endless possibilities.</span></div>
+          </div>
+          <div class="portal-wrap"><div class="portal-orbit orbit-one"></div><div class="portal-orbit orbit-two"></div><div class="portal-core"><div class="portal-inner"><span>S</span></div></div><div class="portal-caption"><i></i> PORTAL ONLINE <i></i></div></div>
+          <div class="hero-grid"></div>
+        </div>
+        <div class="stats-row"><div class="stat"><b id="statPlayers">—</b><span>EXPLORERS ONLINE</span></div><div class="stat"><b id="statRooms">—</b><span>ACTIVE ROOMS</span></div><div class="stat"><b>∞</b><span>WAYS TO PLAY</span></div><div class="stat"><b>24/7</b><span>YOUR UNIVERSE</span></div></div>
+        <div class="section-heading"><div><div class="eyebrow">PICK YOUR ADVENTURE</div><h2>Explore the universe</h2></div><span class="section-note">A world of your own</span></div>
+        <div class="feature-grid">
+          <button class="feature-card feature-server" data-page="servers"><span class="feature-icon">◈</span><span class="feature-kicker">FIND YOUR PEOPLE</span><b>Community<br>Servers</b><small>Jump into conversations and meet your next squad.</small><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-games" data-page="games"><span class="feature-icon">▣</span><span class="feature-kicker">PRESS PLAY</span><b>Game<br>World</b><small>Discover quick games and chase new high scores.</small><span class="feature-arrow">↗</span></button>
+          <button class="feature-card feature-ai" data-page="ai"><span class="feature-icon">✳</span><span class="feature-kicker">MEET YOUR AI</span><b>Sammu<br>Intelligence</b><small>Ask questions, brainstorm and create with AI.</small><span class="feature-arrow">↗</span></button>
+        </div>
+        <div class="section-heading compact"><div><div class="eyebrow">LIVE RIGHT NOW</div><h2>Popular servers</h2></div><button class="text-link" data-page="servers">View all ↗</button></div>
+        <div class="server-preview-grid" id="homeServers"></div>
+      </section>
+
+      <section class="page" id="page-servers"><div class="page-intro"><div><div class="eyebrow">MEET YOUR COMMUNITY</div><h1>Find your <span>server.</span></h1><p>Drop into a room, meet people and make something memorable.</p></div><button class="btn btn-primary" id="createRoomBtn">＋ Create server</button></div><div class="toolbar"><div class="search-box"><span>⌕</span><input id="serverSearch" placeholder="Search servers..."></div><span class="toolbar-note" id="serverTotal">Loading servers</span></div><div class="server-grid" id="serverGrid"></div></section>
+
+      <section class="page" id="page-games"><div class="page-intro"><div><div class="eyebrow">PLAY SOMETHING NEW</div><h1>Game <span>world.</span></h1><p>Explore the arcade. Your next favourite game might be here.</p></div></div><div class="game-grid" id="gameGrid"></div></section>
+
+      <section class="page" id="page-friends"><div class="page-intro"><div><div class="eyebrow">YOUR CREW</div><h1>Good games. <span>Great people.</span></h1><p>Connect with friends and build your squad.</p></div></div><div class="panel"><div class="panel-head"><h3>Friend requests</h3></div><div id="friendRequests" class="empty-state">Sign in to manage friend requests.</div></div><div class="panel"><div class="panel-head"><h3>Your friends</h3></div><div id="friendsList" class="empty-state">Your people will show up here.</div></div><div class="panel"><div class="panel-head"><h3>Find people</h3></div><div class="search-box"><span>⌕</span><input id="friendSearch" placeholder="Search exact username"><button class="btn btn-primary btn-small" id="friendSearchBtn">Search</button></div><div id="friendResults"></div></div></section>
+
+      <section class="page" id="page-leaderboard"><div class="page-intro"><div><div class="eyebrow">THE HALL OF FAME</div><h1>Top <span>explorers.</span></h1><p>Celebrate the players making their mark.</p></div></div><div class="panel"><div class="panel-head"><h3>Global leaderboard</h3><span class="pill">ALL TIME</span></div><div id="leaderboardList" class="empty-state">Loading rankings...</div></div></section>
+
+      <section class="page" id="page-notifications"><div class="page-intro"><div><div class="eyebrow">WHAT'S HAPPENING</div><h1>Your <span>updates.</span></h1><p>Friend requests, mentions and universe activity.</p></div><button class="btn btn-outline btn-small" id="readAllBtn">Mark all read</button></div><div class="panel" id="notificationsList"><div class="empty-state">Sign in to see your notifications.</div></div></section>
+
+      <section class="page" id="page-ai"><div class="page-intro"><div><div class="eyebrow">YOUR CREATIVE CO-PILOT</div><h1>Meet <span>Sammu AI.</span></h1><p>Brainstorm, learn, explore ideas and create something cool.</p></div><span class="pill pill-beta">BETA</span></div><div class="ai-layout"><div class="ai-welcome"><div class="ai-orb">✳</div><h2>What are we<br>creating today?</h2><p>Ask a question or start with one of these ideas.</p><div class="prompt-chips"><button>Give me a game idea</button><button>Help me learn something</button><button>Write a cool server welcome</button></div></div><div class="ai-chat"><div class="chat-top"><span class="ai-status"></span><b>Sammu AI</b><small>Friendly assistant</small></div><div class="ai-messages" id="aiMessages"><div class="ai-message">Hey explorer! ✨ I'm Sammu AI. What would you like to work on?</div></div><form id="aiForm" class="chat-compose"><input id="aiInput" maxlength="1500" placeholder="Message Sammu AI..." autocomplete="off"><button class="btn btn-primary" type="submit">Send ↗</button></form></div></div></section>
+
+      <section class="page" id="page-profile"><div class="page-intro"><div><div class="eyebrow">YOUR DIGITAL IDENTITY</div><h1>Your <span>profile.</span></h1><p>Make this corner of the universe yours.</p></div></div><div class="profile-card"><div class="profile-cover"></div><div class="profile-main"><div class="profile-avatar" id="profileAvatar">G</div><div class="profile-identity"><h2 id="profileName">Guest explorer</h2><span id="profileHandle">@guest</span><p id="profileBio">A new explorer in the Sammu Universe.</p></div><span class="pill" id="profileLevel">EXPLORER</span></div><div class="profile-edit" id="profileEdit"><div class="form-grid"><label>Username <input id="editUsername" disabled></label><label>Bio <input id="editBio" maxlength="160" placeholder="Tell the universe about you"></label><label>Avatar style <select id="editAvatar"><option value="violet">Violet portal</option><option value="blue">Blue comet</option><option value="pink">Pink nebula</option><option value="green">Emerald galaxy</option><option value="orange">Solar flare</option></select></label><label>Profile picture <input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><button class="btn btn-primary" id="saveProfileBtn">Save profile</button></div><div class="profile-guest" id="profileGuest"><p>You're exploring as a guest. Create an account to save your identity, friends and progress.</p><button class="btn btn-primary" id="guestRegisterBtn">Create your Sammu ID</button></div></div></section>
+
+      <section class="page" id="page-admin"><div class="page-intro"><div><div class="eyebrow">UNIVERSE CONTROL</div><h1>Admin <span>hub.</span></h1><p>Moderation and platform health.</p></div></div><div class="panel" id="adminPanel"><div class="empty-state">Admin access required.</div></div></section>
+      <footer class="footer"><span>© 2026 SAMMU GAMES</span><span>BUILT FOR EXPLORERS <b>✦</b></span><span>PLAY KIND. STAY CURIOUS.</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal"><div class="modal auth-modal"><button class="modal-close" data-close="authModal">×</button><div class="modal-eyebrow">YOUR UNIVERSE AWAITS</div><h2 id="authTitle">Create your <span>Sammu ID.</span></h2><p class="modal-sub" id="authSubtitle">One username. Your own corner of the universe.</p><div class="auth-tabs"><button class="selected" data-auth-tab="register">Create account</button><button data-auth-tab="login">Sign in</button></div><form id="authForm"><label class="field-label">Username<input id="authUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a unique username" required autocomplete="username"></label><label class="field-label" id="emailField">Recovery email (optional)<input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email"></label><label class="field-label">Password<input id="authPassword" type="password" minlength="10" placeholder="At least 10 characters" required autocomplete="new-password"></label><button class="btn btn-primary btn-full" type="submit" id="authSubmit">Create my account ↗</button></form><div class="auth-divider"><span>OR</span></div><div id="googleButton" class="google-wrap"></div><p class="auth-foot">Google sign-in is optional. Your email is never shown publicly. Usernames are permanent and cannot be changed.</p><button class="guest-link" id="continueGuest">Continue as guest</button></div></div>
+
+  <div class="modal-backdrop" id="roomModal"><div class="modal"><button class="modal-close" data-close="roomModal">×</button><div class="modal-eyebrow">BUILD YOUR COMMUNITY</div><h2>Create a <span>server.</span></h2><form id="roomForm"><label class="field-label">Server name<input id="roomName" maxlength="36" placeholder="e.g. Cosmic Hangout" required></label><label class="field-label">Description<input id="roomDescription" maxlength="120" placeholder="What's this server about?"></label><label class="field-label">Visibility<select id="roomVisibility"><option value="public">Public</option><option value="private">Private (invite-only foundation)</option></select></label><button class="btn btn-primary btn-full" type="submit">Create server ↗</button></form></div></div>
+
+  <div class="modal-backdrop" id="chatModal"><div class="modal chat-modal"><button class="modal-close" data-close="chatModal">×</button><div class="room-heading"><div><div class="modal-eyebrow">COMMUNITY SERVER</div><h2 id="chatRoomName">Server chat</h2><p id="chatRoomDescription"></p></div><span class="pill" id="chatRoomCount">LIVE</span></div><div class="room-chat-log" id="roomChatLog"></div><form id="roomChatForm" class="chat-compose"><input id="roomChatInput" maxlength="1000" placeholder="Send a message..." autocomplete="off"><button class="btn btn-primary" type="submit">Send</button></form></div></div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+</body>
+</html>
