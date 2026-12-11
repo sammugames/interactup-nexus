@@ -5,15 +5,7 @@ A cinematic gaming and community platform built with Node.js, Express, Socket.IO
 ## Features in this foundation
 
 - Username + password registration; usernames are normalized, unique and immutable.
-- Optional Google sign-in when `GOOGLE_CLIENT_ID` is configured.
-- Guest browsing and public-room participation.
-- Profiles, avatar presets, optional image upload and editable bio.
-- Live public rooms and real-time chat with server-side validation and basic rate limits.
-- Friend requests, notifications and account controls.
-- Game catalogue, score submission and leaderboard foundation.
-- Optional Cloudflare Workers AI chat and image-generation endpoints.
-- Role-protected admin overview and report moderation foundation.
-- Responsive cinematic neon interface with reduced-motion support.
+- Optional Username/password authentication only. Players can also enter as guests; no Google account is required.
 
 ## Run locally
 
@@ -23,7 +15,7 @@ A cinematic gaming and community platform built with Node.js, Express, Socket.IO
 4. Run `npm start`.
 5. Open http://localhost:3000.
 
-Google sign-in and AI features remain unavailable until their optional server-side environment variables are configured. Never put provider secrets in frontend code or commit a real `.env` file.
+Username/password authentication only. Players can also enter as guests; no Google account is required.
 
 ## Deployment notes
 
