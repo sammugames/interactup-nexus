@@ -1,32 +1,32 @@
 # Sammu Games 2.0
 
-A cinematic gaming and community platform built with Node.js, Express, Socket.IO and MongoDB.
+A Node.js + Express + Socket.IO community and games foundation using **Cloud Firestore** through the Firebase Admin SDK.
 
-## Features in this foundation
+## Local setup (Termux / Linux)
 
-- Username + password registration; usernames are normalized, unique and immutable.
-- Optional Username/password authentication only. Players can also enter as guests; no Google account is required.
+1. Use Node.js 20 or newer.
+2. Create a private Firebase service-account key in Firebase Console → Project settings → Service accounts. Keep the downloaded JSON outside this repository.
+3. Copy `.env.example` to `.env`. Set `FIREBASE_PROJECT_ID=sammugames-38bc8`, `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of the private JSON key, and set a random `JWT_SECRET` with at least 32 characters.
+4. Run `npm install`.
+5. Run `npm run check`, then `npm start`.
+6. Open `http://localhost:8080`.
 
-## Run locally
+Example Termux key storage: put the downloaded key under a private directory such as `$HOME/.config/sammu/firebase-service-account.json`; do not put it in the Git repository or share it in chat.
 
-1. Install Node.js 20 or newer and MongoDB.
-2. Copy `.env.example` to `.env` and set `MONGODB_URI` and a strong `JWT_SECRET`.
-3. Run `npm install`.
-4. Run `npm start`.
-5. Open http://localhost:3000.
+## Firestore data
 
-Username/password authentication only. Players can also enter as guests; no Google account is required.
+The server uses collections for users, reservedUsernames, rooms, notifications, scores and reports. Room chat history is stored in each room's `messages` subcollection. Username registration uses a Firestore transaction to reserve normalized usernames atomically. Deleted accounts are soft-deleted and their usernames remain reserved.
 
-## Deployment notes
+Firestore client rules are deny-all because this app accesses Firestore only from the trusted server using Firebase Admin. Admin SDK bypasses Firestore rules, so every server endpoint must validate authentication and permissions. Never change rules to public read/write.
 
-- Set environment variables in the hosting provider's private environment settings.
-- Use a persistent volume for `uploads/` if local profile uploads must survive redeploys; otherwise configure object storage before production.
-- Use HTTPS in production. Secure cookies are enabled automatically in production.
-- Configure MongoDB backups and restrict database network access.
-- Keep the current production site untouched while testing this project on a separate port or host. Only switch port 3000 after confirming the existing process can safely be stopped.
+## Current implementation notes
 
-## Important product rules
+- Username/password accounts, guest chat, public rooms, owner-only private rooms, profiles, friend requests, notifications, reports, score storage, leaderboard, and Cloudflare Workers AI endpoints are wired to Firestore.
+- Only Cosmic Click is currently playable in the browser; other listed games are clearly marked Coming soon.
+- Private rooms are currently owner-only; invite/member management is not implemented.
+- Avatar uploads use local disk storage. They will not persist across ephemeral hosting restarts unless moved to persistent/object storage.
+- This is a development foundation, not a production-ready public launch. Test auth, Firestore permissions, chat, abuse controls, uploads and rate limits before exposing it publicly.
 
-Usernames are case-insensitive, unique and immutable. Deleted usernames are reserved in a tombstone collection and cannot be registered again. Profile pictures, avatars and bios can be changed. Google is optional and never required to create a Sammu account.
+## Safety and secrets
 
-This is the first integrated foundation, not a claim that every planned social/game feature is fully production-complete. Review security, persistence, moderation and load behaviour before opening it publicly.
+Never commit `.env`, Firebase service-account JSON, Cloudflare tokens, or other secrets. Rotate any credential that is accidentally exposed. No deployment is performed by these setup steps.
