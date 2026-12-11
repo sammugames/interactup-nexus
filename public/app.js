@@ -46,7 +46,7 @@
     if (state.socket) state.socket.disconnect();
     connectSocket();
     if (user) { loadFriends(); loadNotifications(); if (user.role === "admin" || user.role === "moderator") { const n = document.createElement("button"); n.className = "nav-link"; n.dataset.page = "admin"; n.innerHTML = "<span>⚙</span> Admin hub"; if (!$('[data-page="admin"]')) $(".main-nav").append(n); } }
-    else { $("#friendsList").textContent = "Sign in to see your friends."; $("#friendRequests").textContent = "Sign in to manage friend requests."; }
+    else { $("#friendsList").textContent = "Friends are unavailable without accounts."; $("#friendRequests").textContent = "You are playing in username-only mode."; }
   }
   function connectSocket() {
     if (!window.io) return;
@@ -126,7 +126,7 @@
   }
   $("#serverSearch").addEventListener("input", () => renderRooms(state.rooms.filter(r => (r.name + " " + r.description).toLowerCase().includes($("#serverSearch").value.toLowerCase())), $("#serverGrid")));
   $("#createRoomBtn").addEventListener("click", () => {
-    if (!state.user) { toast("Create a Sammu ID to start your own server."); openModal("authModal"); return; }
+    
     openModal("roomModal");
   });
   $("#roomForm").addEventListener("submit", async e => {
@@ -290,7 +290,6 @@
   }
   $("#aiForm").addEventListener("submit", async e => {
     e.preventDefault(); const prompt = $("#aiInput").value.trim(); if (!prompt) return;
-    if (!state.user) { toast("Sign in to use Sammu AI."); openModal("authModal"); return; }
     addAiMessage(prompt, "user"); $("#aiInput").value = "";
     const pending = addAiMessage("Thinking...", "");
     try { const data = await api("/api/ai/chat", { method: "POST", body: JSON.stringify({ message: prompt }) }); pending.textContent = data.reply; }
@@ -304,7 +303,6 @@
     e.preventDefault();
     const prompt = $("#aiImagePrompt").value.trim();
     if (!prompt) return;
-    if (!state.user) { toast("Sign in to generate images."); openModal("authModal"); return; }
     $("#aiImagePrompt").value = "";
     const pending = addAiMessage("Creating your image...", "");
     try {
@@ -323,8 +321,9 @@
       $("#statPlayers").textContent = "—"; $("#statRooms").textContent = "—";
       if (status.database) { const rooms = await api("/api/rooms"); $("#statRooms").textContent = rooms.rooms.length; state.rooms = rooms.rooms; renderRooms(state.rooms.slice(0, 3), $("#homeServers")); }
     } catch {}
-    try { state.guestName = localStorage.getItem("sammu-guest-name") || "Explorer"; } catch { state.guestName = "Explorer"; }
-    setUser(null);
+    try { state.guestName = localStorage.getItem("sammu-guest-name") || ""; } catch { state.guestName = ""; }
+    if (!state.guestName) { state.guestName = "Explorer"; setUser(null); openModal("authModal"); }
+    else setUser(null);
     if (!state.rooms.length) loadRooms();
   }
   init();
