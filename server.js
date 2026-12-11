@@ -106,7 +106,7 @@ async function notify(userId, type, text) {
 }
 function roomView(room, count = 0) { return { id: String(room._id), name: room.name, description: room.description, visibility: room.visibility, icon: room.icon, members: count }; }
 
-app.get("/api/status", (_req, res) => res.json({ ok: true, database: mongoose.connection.readyState === 1, googleEnabled: !!googleClient, aiEnabled: !!(process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) }));
+app.get("/api/status", (_req, res) => res.json({ ok: true, database: mongoose.connection.readyState === 1, googleEnabled: !!googleClient, googleClientId: process.env.GOOGLE_CLIENT_ID || "", aiEnabled: !!(process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) }));
 app.post("/api/auth/register", authLimit, async (req, res) => {
   try {
     const username = cleanUsername(req.body.username), password = String(req.body.password || ""), email = String(req.body.email || "").trim().toLowerCase();
@@ -287,7 +287,7 @@ app.delete("/api/admin/users/:id", auth, (req, res, next) => req.user.role === "
 
 io.use(async (socket, next) => {
   try {
-    const token = socket.handshake.auth && socket.handshake.auth.token;
+    const cookieHeader = socket.handshake.headers.cookie || "";\n    const cookieToken = (cookieHeader.match(/(?:^|;\\s*)sammu_session=([^;]+)/) || [])[1];\n    const token = (socket.handshake.auth && socket.handshake.auth.token) || (cookieToken ? decodeURIComponent(cookieToken) : "");
     if (token) {
       const payload = jwt.verify(token, JWT_SECRET, { issuer: "sammu-games" });
       const user = await User.findById(payload.sub); if (!user) return next(new Error("Session expired"));
