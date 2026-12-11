@@ -287,7 +287,9 @@ app.delete("/api/admin/users/:id", auth, (req, res, next) => req.user.role === "
 
 io.use(async (socket, next) => {
   try {
-    const cookieHeader = socket.handshake.headers.cookie || "";\n    const cookieToken = (cookieHeader.match(/(?:^|;\\s*)sammu_session=([^;]+)/) || [])[1];\n    const token = (socket.handshake.auth && socket.handshake.auth.token) || (cookieToken ? decodeURIComponent(cookieToken) : "");
+    const cookieHeader = socket.handshake.headers.cookie || "";
+    const cookieToken = (cookieHeader.match(/(?:^|;\s*)sammu_session=([^;]+)/) || [])[1];
+    const token = (socket.handshake.auth && socket.handshake.auth.token) || (cookieToken ? decodeURIComponent(cookieToken) : "");
     if (token) {
       const payload = jwt.verify(token, JWT_SECRET, { issuer: "sammu-games" });
       const user = await User.findById(payload.sub); if (!user) return next(new Error("Session expired"));
