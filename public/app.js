@@ -62,7 +62,7 @@
   function showPage(page) {
     $$(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
     $$(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
-    $("#pageTitle").textContent = ({ home: "Home", servers: "Servers", games: "Game World", friends: "Friends", leaderboard: "Leaderboards", notifications: "Notifications", ai: "Sammu AI", profile: "My Profile", admin: "Admin Hub" })[page] || "Home";
+    $("#pageTitle").textContent = ({ home: "Home", servers: "Servers", games: "Game World", friends: "Friends", leaderboard: "Leaderboards", notifications: "Notifications", profile: "My Profile", admin: "Admin Hub" })[page] || "Home";
     $("#sidebar").classList.remove("open");
     if (page === "servers") loadRooms();
     if (page === "games") loadGames();
@@ -147,7 +147,7 @@
     });
   }
   function appendRoomMessage(message) {
-    const row = document.createElement("div"); row.className = "room-line";
+    const row = document.createElement("div"); row.className = "room-line" + (message.isBot ? " ai-bot" : "");
     const name = document.createElement("b"); name.textContent = message.username;
     const text = document.createElement("span"); text.textContent = message.text;
     const time = document.createElement("small"); time.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -288,33 +288,6 @@
       reports.reports.forEach(report => { const row = document.createElement("div"); row.className = "notif-row"; row.textContent = report.targetType + " · " + report.reason; target.append(row); });
     } catch (e) { $("#adminPanel").textContent = e.message; }
   }
-  $("#aiForm").addEventListener("submit", async e => {
-    e.preventDefault(); const prompt = $("#aiInput").value.trim(); if (!prompt) return;
-    addAiMessage(prompt, "user"); $("#aiInput").value = "";
-    const pending = addAiMessage("Thinking...", "");
-    try { const data = await api("/api/ai/chat", { method: "POST", body: JSON.stringify({ message: prompt }) }); pending.textContent = data.reply; }
-    catch (err) { pending.textContent = err.message; pending.style.borderColor = "#e9828a88"; }
-  });
-  function addAiMessage(text, kind) {
-    const node = document.createElement("div"); node.className = "ai-message" + (kind ? " " + kind : ""); node.textContent = text;
-    $("#aiMessages").append(node); $("#aiMessages").scrollTop = $("#aiMessages").scrollHeight; return node;
-  }
-  $("#aiImageForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const prompt = $("#aiImagePrompt").value.trim();
-    if (!prompt) return;
-    $("#aiImagePrompt").value = "";
-    const pending = addAiMessage("Creating your image...", "");
-    try {
-      const data = await api("/api/ai/image", { method: "POST", body: JSON.stringify({ prompt }) });
-      pending.textContent = "";
-      const image = document.createElement("img");
-      image.src = data.image; image.alt = "AI-generated image"; image.style.cssText = "display:block;max-width:100%;border-radius:10px;margin-top:6px";
-      pending.append(image);
-    } catch (err) { pending.textContent = err.message; pending.style.borderColor = "#e9828a88"; }
-  });
-  $$(".prompt-chips button").forEach(button => button.addEventListener("click", () => { $("#aiInput").value = button.textContent; $("#aiForm").requestSubmit(); }));
-
   async function init() {
     try {
       const status = await api("/api/status");
