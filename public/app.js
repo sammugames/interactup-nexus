@@ -2,7 +2,7 @@
   "use strict";
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
-  const state = { user: null, guest: true, guestName: "Explorer", rooms: [], socket: null, activeRoom: null };
+  const state = { user: null, guest: true, guestName: "Explorer", rooms: [], socket: null, activeRoom: null, roomMessageCount: 0, roomPollTimer: null };
   const avatarColors = { violet: "linear-gradient(140deg,#a78bfa,#4b54b7)", blue: "linear-gradient(140deg,#70c5ff,#3157a7)", pink: "linear-gradient(140deg,#ff9bd2,#8147ad)", green: "linear-gradient(140deg,#6ee7b7,#287a75)", orange: "linear-gradient(140deg,#ffc078,#bd563b)" };
   async function api(url, options = {}) {
     const config = { credentials: "same-origin", ...options, headers: { ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(options.headers || {}) } };
@@ -16,7 +16,14 @@
     $("#toastRegion").append(node); setTimeout(() => node.remove(), 3600);
   }
   function openModal(id) { $("#" + id).classList.add("open"); }
-  function closeModal(id) { $("#" + id).classList.remove("open"); }
+  function closeModal(id) {
+    $("#" + id).classList.remove("open");
+    if (id === "chatModal") {
+      state.activeRoom = null;
+      if (state.roomPollTimer) clearInterval(state.roomPollTimer);
+      state.roomPollTimer = null;
+    }
+  }
   function avatarNode(user, cls = "avatar") {
     const el = document.createElement("span"); el.className = cls; el.textContent = (user.username || "G").slice(0, 1).toUpperCase();
     if (user.avatarUrl) { el.style.backgroundImage = "url('" + user.avatarUrl.replace(/'/g, "%27") + "')"; el.style.backgroundSize = "cover"; el.textContent = ""; }
@@ -163,27 +170,36 @@
   });
   async function joinRoom(room) {
     const joinButton = [...document.querySelectorAll(".server-world-card .btn")].find(button => button.textContent.includes("Enter world"));
-    if (joinButton) { joinButton.disabled = true; joinButton.textContent = "Connecting…"; }
-    const connected = await waitForSocket();
-    if (joinButton) { joinButton.disabled = false; joinButton.textContent = "Enter world ↗"; }
-    if (!connected) { toast("Chat server is unreachable. Check that the port 3000 server is running and refresh.", true); return; }
-    state.activeRoom = room;
-    $("#chatRoomName").textContent = room.name; $("#chatRoomDescription").textContent = room.description || "";
-    $("#roomChatLog").replaceChildren(); openModal("chatModal");
-    let acknowledged = false;
-    const ackTimer = setTimeout(() => {
-      if (acknowledged) return;
-      acknowledged = true;
-      closeModal("chatModal");
-      toast("Server connected, but did not confirm the room join. Refresh and try once more.", true);
-    }, 10000);
-    state.socket.emit("joinRoom", room.id, result => {
-      if (acknowledged) return;
-      acknowledged = true;
-      clearTimeout(ackTimer);
-      if (result?.error || !result?.ok) { toast(result?.error || "The server could not join this world.", true); closeModal("chatModal"); return; }
-      (result.messages || []).forEach(appendRoomMessage);
-    });
+    if (joinButton) { joinButton.disabled = true; joinButton.textContent = "Entering…"; }
+    try {
+      // HTTP entry keeps rooms usable even when a reverse proxy blocks WebSockets.
+      const data = await api("/api/rooms/" + encodeURIComponent(room.id) + "/messages");
+      state.activeRoom = room;
+      state.roomMessageCount = (data.messages || []).length;
+      if (state.roomPollTimer) clearInterval(state.roomPollTimer);
+      $("#chatRoomName").textContent = room.name;
+      $("#chatRoomDescription").textContent = room.description || "";
+      $("#roomChatLog").replaceChildren();
+      (data.messages || []).forEach(appendRoomMessage);
+      openModal("chatModal");
+      state.roomPollTimer = setInterval(pollRoomMessages, 1800);
+    } catch (error) {
+      toast("Couldn't open this server: " + error.message, true);
+    } finally {
+      if (joinButton) { joinButton.disabled = false; joinButton.textContent = "Enter world ↗"; }
+    }
+  }
+  async function pollRoomMessages() {
+    if (!state.activeRoom) return;
+    try {
+      const data = await api("/api/rooms/" + encodeURIComponent(state.activeRoom.id) + "/messages");
+      const messages = data.messages || [];
+      if (messages.length < state.roomMessageCount) state.roomMessageCount = 0;
+      messages.slice(state.roomMessageCount).forEach(appendRoomMessage);
+      state.roomMessageCount = messages.length;
+    } catch (error) {
+      console.warn("SAMMUVERSE chat refresh:", error.message);
+    }
   }
   function appendRoomMessage(message) {
     const row = document.createElement("div"); row.className = "room-line" + (message.isBot ? " ai-bot" : "");
@@ -192,9 +208,25 @@
     const time = document.createElement("small"); time.textContent = new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     row.append(name, text, time); $("#roomChatLog").append(row); $("#roomChatLog").scrollTop = $("#roomChatLog").scrollHeight;
   }
-  $("#roomChatForm").addEventListener("submit", e => {
-    e.preventDefault(); const text = $("#roomChatInput").value.trim(); if (!text || !state.socket) return;
-    state.socket.emit("chatMessage", { text }); $("#roomChatInput").value = "";
+  $("#roomChatForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const input = $("#roomChatInput");
+    const text = input.value.trim();
+    if (!text || !state.activeRoom) return;
+    const send = $("#roomChatForm button[type="submit"]");
+    send.disabled = true;
+    try {
+      const data = await api("/api/rooms/" + encodeURIComponent(state.activeRoom.id) + "/messages", {
+        method: "POST",
+        body: JSON.stringify({ username: state.user?.username || state.guestName, text })
+      });
+      input.value = "";
+      if (data.message) {
+        appendRoomMessage(data.message);
+        state.roomMessageCount = Math.min(60, state.roomMessageCount + 1);
+      }
+    } catch (error) { toast(error.message, true); }
+    finally { send.disabled = false; input.focus(); }
   });
 
   async function loadGames() {
