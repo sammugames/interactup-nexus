@@ -213,7 +213,7 @@
     const input = $("#roomChatInput");
     const text = input.value.trim();
     if (!text || !state.activeRoom) return;
-    const send = $("#roomChatForm button[type="submit"]");
+    const send = $('#roomChatForm button[type="submit"]');
     send.disabled = true;
     try {
       const data = await api("/api/rooms/" + encodeURIComponent(state.activeRoom.id) + "/messages", {
