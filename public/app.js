@@ -123,7 +123,7 @@
       const meta = document.createElement("span"); meta.className = "server-meta";
       const live = document.createElement("i"); live.className = "live-dot";
       meta.append(live, document.createTextNode(" " + (room.members || 0) + " online · Public"));
-      info.append(title, desc, meta);
+      info.append(title, desc);
       const footer = document.createElement("div"); footer.className = "server-world-footer";
       const join = document.createElement("button"); join.className = "btn btn-outline btn-small"; join.textContent = "Enter world ↗";
       join.addEventListener("click", () => joinRoom(room));
