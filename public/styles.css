@@ -105,3 +105,32 @@ body{background:radial-gradient(ellipse at 78% 8%,#27205b55,transparent 36%),rad
 @keyframes auraPulse{0%,100%{transform:scale(.92);opacity:.65}50%{transform:scale(1.08);opacity:1}}
 @media(max-width:1000px){.avatar-studio{grid-template-columns:1fr 1fr}.avatar-stage{min-height:520px}.type-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.avatar-studio{grid-template-columns:1fr}.avatar-stage{min-height:460px}.avatar-controls{padding:19px}.type-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.type-choice{padding:10px 3px}.type-choice b{font-size:7px}}
+
+/* WORLD SELECT — landscape-first server discovery */
+.server-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.server-world-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:270px;background:linear-gradient(155deg,#171629,#0e0d19);transition:transform .25s,border-color .25s,box-shadow .25s}
+.server-world-card:hover{transform:translateY(-5px);border-color:#a78bfa77;box-shadow:0 18px 42px #05040c88,0 0 25px #9472ff18}
+.server-world-art{height:126px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 70% 40%,#9d83ff88,transparent 23%),linear-gradient(125deg,#25234a,#141a35 55%,#301d48)}
+.server-world-art:before,.server-world-art:after{content:"";position:absolute;border:1px solid #ffffff24;border-radius:50%;width:220px;height:80px;transform:rotate(-22deg)}
+.server-world-art:after{width:280px;height:115px;transform:rotate(24deg);border-color:#9ec8ff33}
+.server-world-orb{width:65px;height:65px;border-radius:22px;display:grid;place-items:center;font-size:35px;background:linear-gradient(145deg,#ffffff2b,#ffffff08);border:1px solid #ffffff44;box-shadow:0 0 35px #b6a0ff66;backdrop-filter:blur(8px);z-index:1}
+.server-world-art>small{position:absolute;left:16px;bottom:12px;font-size:8px;letter-spacing:2px;color:#ffffffa8;z-index:1}
+.server-world-card[data-world="1"] .server-world-art{background:radial-gradient(circle at 65% 40%,#4d9dff88,transparent 25%),linear-gradient(125deg,#122a49,#13182f,#24204a)}
+.server-world-card[data-world="2"] .server-world-art{background:radial-gradient(circle at 60% 40%,#55d8b788,transparent 25%),linear-gradient(125deg,#123d3b,#172b38,#17213c)}
+.server-world-card[data-world="3"] .server-world-art{background:radial-gradient(circle at 65% 40%,#ff9c6f88,transparent 25%),linear-gradient(125deg,#49243b,#2b1b38,#39234d)}
+.server-world-card[data-world="4"] .server-world-art{background:radial-gradient(circle at 65% 40%,#f38cce88,transparent 25%),linear-gradient(125deg,#43234b,#201a3b,#302653)}
+.server-world-card[data-world="5"] .server-world-art{background:radial-gradient(circle at 65% 40%,#ffd47788,transparent 25%),linear-gradient(125deg,#4b3520,#27213a,#28234c)}
+.server-world-card[data-world="6"] .server-world-art{background:radial-gradient(circle at 65% 40%,#72e7ff88,transparent 25%),linear-gradient(125deg,#123d53,#18243e,#25204b)}
+.server-world-card[data-world="7"] .server-world-art{background:radial-gradient(circle at 65% 40%,#b4ff9a88,transparent 25%),linear-gradient(125deg,#23452f,#182b3a,#29204a)}
+.server-world-card .server-info{padding:15px 17px 8px}
+.server-world-card .server-info b{font:600 16px "Space Grotesk"}
+.server-world-card .server-info p{font-size:10px;line-height:1.55;min-height:31px}
+.server-world-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 17px 15px;margin-top:auto;border-top:1px solid #ffffff0b}
+.server-world-footer .server-meta{font-size:9px;color:#9c93b2}
+.server-world-footer .live-dot{width:6px;height:6px}
+.server-world-footer .btn{white-space:nowrap}
+.server-preview-grid .server-world-card{min-height:235px}
+.server-preview-grid .server-world-art{height:95px}
+@media(min-width:1450px){.main-content{padding-left:54px;padding-right:54px}.server-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hero{min-height:560px}}
+@media(max-width:1050px){.server-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.server-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.main-content{padding:0 16px}.server-grid,.server-preview-grid{grid-template-columns:1fr}.server-world-card{min-height:245px}.page-intro{align-items:flex-start;flex-direction:column}.page-intro h1{font-size:39px}.toolbar{gap:10px;flex-wrap:wrap}.search-box{min-width:0;flex:1}}
