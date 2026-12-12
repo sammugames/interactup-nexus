@@ -55,7 +55,7 @@
       auth: { guestName: state.user?.username || state.guestName },
       reconnection: true, reconnectionAttempts: Infinity,
       reconnectionDelay: 700, reconnectionDelayMax: 5000,
-      timeout: 12000, transports: ["websocket", "polling"]
+      timeout: 20000, transports: ["polling", "websocket"], upgrade: true
     });
     state.socket.on("connect", () => { $("#connectionText").textContent = "Universe connected"; });
     state.socket.on("disconnect", reason => { $("#connectionText").textContent = "Reconnecting"; if (reason === "io server disconnect") state.socket.connect(); });
@@ -170,8 +170,18 @@
     state.activeRoom = room;
     $("#chatRoomName").textContent = room.name; $("#chatRoomDescription").textContent = room.description || "";
     $("#roomChatLog").replaceChildren(); openModal("chatModal");
+    let acknowledged = false;
+    const ackTimer = setTimeout(() => {
+      if (acknowledged) return;
+      acknowledged = true;
+      closeModal("chatModal");
+      toast("Server connected, but did not confirm the room join. Refresh and try once more.", true);
+    }, 10000);
     state.socket.emit("joinRoom", room.id, result => {
-      if (result?.error) { toast(result.error, true); closeModal("chatModal"); return; }
+      if (acknowledged) return;
+      acknowledged = true;
+      clearTimeout(ackTimer);
+      if (result?.error || !result?.ok) { toast(result?.error || "The server could not join this world.", true); closeModal("chatModal"); return; }
       (result.messages || []).forEach(appendRoomMessage);
     });
   }
