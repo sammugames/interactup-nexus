@@ -10,6 +10,8 @@ const { Server } = require("socket.io");
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
+// Cloudflare Tunnel is the single reverse-proxy hop in front of this app.
+app.set("trust proxy", 1);
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.APP_ORIGIN || false }, maxHttpBufferSize: 1e6 });
 app.disable("x-powered-by");
