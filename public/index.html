@@ -32,6 +32,7 @@
       <div class="side-label side-label-spaced">YOUR SPACE</div>
       <nav class="main-nav">
         <button class="nav-link" data-page="profile"><span>◎</span> My Profile</button>
+        <button class="nav-link" data-page="avatar"><span>✧</span> Avatar Studio <em>NEW</em></button>
       </nav>
       <div class="sidebar-bottom">
         <div class="status-card"><span class="live-dot"></span><span><b id="connectionText">Connecting</b><small>Universe network</small></span></div>
@@ -78,6 +79,36 @@
       <section class="page" id="page-notifications"><div class="page-intro"><div><div class="eyebrow">WHAT'S HAPPENING</div><h1>Your <span>updates.</span></h1><p>Friend requests, mentions and universe activity.</p></div><button class="btn btn-outline btn-small" id="readAllBtn">Mark all read</button></div><div class="panel" id="notificationsList"><div class="empty-state">Sign in to see your notifications.</div></div></section>
 
       <section class="page" id="page-profile"><div class="page-intro"><div><div class="eyebrow">YOUR DIGITAL IDENTITY</div><h1>Your <span>profile.</span></h1><p>Make this corner of the universe yours.</p></div></div><div class="profile-card"><div class="profile-cover"></div><div class="profile-main"><div class="profile-avatar" id="profileAvatar">G</div><div class="profile-identity"><h2 id="profileName">Guest explorer</h2><span id="profileHandle">@guest</span><p id="profileBio">A new explorer in the Sammu Universe.</p></div><span class="pill" id="profileLevel">EXPLORER</span></div><div class="profile-edit" id="profileEdit"><div class="form-grid"><label>Username <input id="editUsername" disabled></label><label>Bio <input id="editBio" maxlength="160" placeholder="Tell the universe about you"></label><label>Avatar style <select id="editAvatar"><option value="violet">Violet portal</option><option value="blue">Blue comet</option><option value="pink">Pink nebula</option><option value="green">Emerald galaxy</option><option value="orange">Solar flare</option></select></label><label>Profile picture <input id="avatarUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><button class="btn btn-primary" id="saveProfileBtn">Save profile</button></div><div class="profile-guest" id="profileGuest"><p>You're exploring as a guest. Create an account to save your identity, friends and progress.</p><button class="btn btn-primary" id="guestRegisterBtn">Create your Sammu ID</button></div></div></section>
+
+      <section class="page" id="page-avatar">
+        <div class="page-intro"><div><div class="eyebrow">BUILD YOUR DIGITAL SELF</div><h1>Avatar <span>studio.</span></h1><p>Shape your explorer and give your SammuVerse identity a signature look.</p></div><span class="pill">LIVE CUSTOMISER</span></div>
+        <div class="avatar-studio">
+          <div class="avatar-stage">
+            <div class="stage-stars">✦　·　✧　　 ·　✦</div>
+            <div class="stage-label"><i></i> CHARACTER PREVIEW</div>
+            <div class="character-aura"></div>
+            <div class="character" id="characterPreview" style="--skin:#f2c6a0;--suit:#a78bfa;--accent:#73d6ff">
+              <div class="character-backpack"></div><div class="character-hair"></div><div class="character-head"><span class="character-eye eye-left"></span><span class="character-eye eye-right"></span><span class="character-mouth"></span></div>
+              <div class="character-neck"></div><div class="character-body"><span class="suit-badge">✦</span><span class="suit-panel"></span></div>
+              <div class="character-arm arm-left"></div><div class="character-arm arm-right"></div><div class="character-leg leg-left"></div><div class="character-leg leg-right"></div><div class="character-shadow"></div>
+            </div>
+            <div class="stage-name"><b id="avatarPreviewName">EXPLORER</b><span>LEVEL 01 · SPACE CADET</span></div>
+          </div>
+          <div class="avatar-controls">
+            <div class="studio-heading"><div><span class="eyebrow">CUSTOMISATION</span><h2>Your look, your universe.</h2></div><button class="text-link" id="avatarReset">Reset ↺</button></div>
+            <div class="avatar-option-group"><label>SUIT COLOR</label><div class="swatch-row" id="suitSwatches">
+              <button class="color-swatch selected" data-color="#a78bfa" style="--swatch:#a78bfa" aria-label="Violet"></button><button class="color-swatch" data-color="#55a8ff" style="--swatch:#55a8ff" aria-label="Blue"></button><button class="color-swatch" data-color="#ff83c8" style="--swatch:#ff83c8" aria-label="Pink"></button><button class="color-swatch" data-color="#4bd6a0" style="--swatch:#4bd6a0" aria-label="Mint"></button><button class="color-swatch" data-color="#ffad59" style="--swatch:#ffad59" aria-label="Solar"></button><button class="color-swatch" data-color="#e8edf7" style="--swatch:#e8edf7" aria-label="Moon"></button>
+            </div></div>
+            <div class="avatar-option-group"><label>EXPLORER TYPE</label><div class="type-grid" id="avatarTypes">
+              <button class="type-choice selected" data-type="human"><span>🧑‍🚀</span><b>Cosmonaut</b></button><button class="type-choice" data-type="dino"><span>🦖</span><b>Dino pal</b></button><button class="type-choice" data-type="robot"><span>🤖</span><b>Android</b></button><button class="type-choice" data-type="alien"><span>👽</span><b>Alien</b></button>
+            </div></div>
+            <div class="avatar-option-group"><label>VISOR STYLE</label><div class="visor-row" id="visorChoices"><button class="visor-choice selected" data-visor="clear">Clear</button><button class="visor-choice" data-visor="blue">Holo blue</button><button class="visor-choice" data-visor="gold">Solar gold</button></div></div>
+            <div class="avatar-option-group"><label>NAMEPLATE</label><input class="avatar-name-input" id="avatarNameInput" maxlength="18" placeholder="Your explorer name"></div>
+            <button class="btn btn-primary btn-full" id="saveAvatarBtn">Save explorer look ✦</button>
+            <p class="studio-note" id="avatarSaveNote">Your current design is saved on this device. Cloud saving will be enabled with Firebase.</p>
+          </div>
+        </div>
+      </section>
 
       <section class="page" id="page-admin"><div class="page-intro"><div><div class="eyebrow">UNIVERSE CONTROL</div><h1>Admin <span>hub.</span></h1><p>Moderation and platform health.</p></div></div><div class="panel" id="adminPanel"><div class="empty-state">Admin access required.</div></div></section>
       <footer class="footer"><span>© 2026 SAMMU GAMES</span><span>BUILT FOR EXPLORERS <b>✦</b></span><span>PLAY KIND. STAY CURIOUS.</span></footer>
