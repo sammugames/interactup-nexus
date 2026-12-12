@@ -16,7 +16,16 @@ const app = express();
 const TRUST_PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS || 1);
 app.set("trust proxy", TRUST_PROXY_HOPS);
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: process.env.APP_ORIGIN || false }, maxHttpBufferSize: 1e6 });
+const io = new Server(server, {
+  // The browser connects to this same-origin server through Cloudflare Tunnel.
+  // Allow the tunnel origin and prefer HTTP long-polling before WebSocket upgrade.
+  cors: { origin: true, credentials: true },
+  transports: ["polling", "websocket"],
+  allowUpgrades: true,
+  pingInterval: 25000,
+  pingTimeout: 20000,
+  maxHttpBufferSize: 1e6
+});
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(express.json({ limit: "30kb" }));
