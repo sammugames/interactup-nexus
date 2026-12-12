@@ -149,7 +149,7 @@ io.on("connection", socket => {
     const messageText = String(payload && payload.text || "").trim();
     if (!room || !messageText || messageText.length > 1000) return;
 
-    const aiMatch = messageText.match(/^(?:@sammu\\b|\\/ai\\b)\\s*/i);
+    const aiMatch = messageText.match(/^(?:@sammu\b|\/ai\b)\s*/i);
     const message = { username: socket.data.username, text: messageText, createdAt: nowIso() };
     room.messages.push(message);
     if (room.messages.length > 100) room.messages.splice(0, room.messages.length - 100);
