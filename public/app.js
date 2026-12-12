@@ -110,18 +110,25 @@
   }
   function renderRooms(rooms, target) {
     target.replaceChildren();
-    if (!rooms.length) { target.innerHTML = '<div class="empty-state">No servers found yet. Create the first one!</div>'; return; }
-    rooms.forEach(room => {
-      const card = document.createElement("div"); card.className = "server-card";
-      const icon = document.createElement("div"); icon.className = "server-icon"; icon.textContent = room.icon || "◈";
+    if (!rooms.length) { target.innerHTML = '<div class="empty-state">No servers match that search.</div>'; return; }
+    rooms.forEach((room, index) => {
+      const card = document.createElement("article"); card.className = "server-card server-world-card"; card.dataset.world = String(index % 8);
+      const art = document.createElement("div"); art.className = "server-world-art";
+      const orb = document.createElement("span"); orb.className = "server-world-orb"; orb.textContent = room.icon || "◈";
+      const tag = document.createElement("small"); tag.textContent = "SAMMUVERSE WORLD";
+      art.append(orb, tag);
       const info = document.createElement("div"); info.className = "server-info";
       const title = document.createElement("b"); title.textContent = room.name;
       const desc = document.createElement("p"); desc.textContent = room.description || "A place to connect.";
-      const meta = document.createElement("span"); meta.className = "server-meta"; meta.textContent = (room.members || 0) + " online · Public";
+      const meta = document.createElement("span"); meta.className = "server-meta";
+      const live = document.createElement("i"); live.className = "live-dot";
+      meta.append(live, document.createTextNode(" " + (room.members || 0) + " online · Public"));
       info.append(title, desc, meta);
-      const join = document.createElement("button"); join.className = "btn btn-outline btn-small"; join.textContent = "Join";
+      const footer = document.createElement("div"); footer.className = "server-world-footer";
+      const join = document.createElement("button"); join.className = "btn btn-outline btn-small"; join.textContent = "Enter world ↗";
       join.addEventListener("click", () => joinRoom(room));
-      card.append(icon, info, join); target.append(card);
+      footer.append(meta.cloneNode(true), join);
+      card.append(art, info, footer); target.append(card);
     });
   }
   $("#serverSearch").addEventListener("input", () => renderRooms(state.rooms.filter(r => (r.name + " " + r.description).toLowerCase().includes($("#serverSearch").value.toLowerCase())), $("#serverGrid")));
