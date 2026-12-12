@@ -94,6 +94,18 @@ app.get("/api/rooms/:id/messages", (req, res) => {
   if (!room) return res.status(404).json({ error: "Room not found." });
   res.json({ messages: room.messages.slice(-60) });
 });
+app.post("/api/rooms/:id/messages", (req, res) => {
+  const room = rooms.get(String(req.params.id));
+  if (!room) return res.status(404).json({ error: "Room not found." });
+  const username = cleanName(req.body.username);
+  const messageText = String(req.body.text || "").trim();
+  if (!messageText || messageText.length > 1000) return res.status(400).json({ error: "Message must be between 1 and 1000 characters." });
+  const message = { username, text: messageText, createdAt: nowIso() };
+  room.messages.push(message);
+  if (room.messages.length > 100) room.messages.splice(0, room.messages.length - 100);
+  io.to("room:" + room.id).emit("message", message);
+  res.status(201).json({ message, messages: room.messages.slice(-60) });
+});
 app.get("/api/leaderboard", (_req, res) => {
   const totals = new Map();
   scores.forEach(item => {
