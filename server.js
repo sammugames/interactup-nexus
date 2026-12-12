@@ -8,7 +8,7 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const { Server } = require("socket.io");
 
-const PORT = Number(process.env.PORT || 8080);
+const PORT = Number(process.env.PORT || 3000);
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.APP_ORIGIN || false }, maxHttpBufferSize: 1e6 });
@@ -210,4 +210,4 @@ app.use((err, _req, res, _next) => {
   console.error("Request failed:", err.message);
   if (!res.headersSent) res.status(500).json({ error: "Something went wrong. Please try again." });
 });
-server.listen(PORT, "0.0.0.0", () => console.log("Sammu Games 2.0 listening on port " + PORT + " (in-memory, no database)"));
+server.listen(PORT, "0.0.0.0", () => console.log("SAMMUVERSE listening on http://0.0.0.0:" + PORT));
