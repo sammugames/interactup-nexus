@@ -139,7 +139,8 @@ io.on("connection", socket => {
     io.to(key).emit("roomPresence", { count: io.sockets.adapter.rooms.get(key)?.size || 0 });
   });
   let lastMessageAt = 0;
-  socket.on("chatMessage", payload => {
+  let lastAiAt = 0;
+  socket.on("chatMessage", async payload => {
     const now = Date.now();
     if (now - lastMessageAt < 650) return socket.emit("chatError", "Slow down a little.");
     lastMessageAt = now;
@@ -147,10 +148,53 @@ io.on("connection", socket => {
     const room = roomKey && rooms.get(roomKey.slice(5));
     const messageText = String(payload && payload.text || "").trim();
     if (!room || !messageText || messageText.length > 1000) return;
+
+    const aiMatch = messageText.match(/^(?:@sammu\\b|\\/ai\\b)\\s*/i);
     const message = { username: socket.data.username, text: messageText, createdAt: nowIso() };
     room.messages.push(message);
     if (room.messages.length > 100) room.messages.splice(0, room.messages.length - 100);
     io.to(roomKey).emit("message", message);
+    if (!aiMatch) return;
+
+    const prompt = messageText.slice(aiMatch[0].length).trim();
+    if (!prompt) return socket.emit("chatError", "Add a question after @Sammu.");
+    if (Date.now() - lastAiAt < 5000) return socket.emit("chatError", "Give Sammu AI a few seconds before asking again.");
+    lastAiAt = Date.now();
+    if (!process.env.CF_ACCOUNT_ID || !process.env.CF_API_TOKEN) {
+      const offline = { username: "Sammu AI", text: "I'm not connected yet. The server admin needs to configure the AI service.", createdAt: nowIso(), isBot: true };
+      room.messages.push(offline);
+      io.to(roomKey).emit("message", offline);
+      return;
+    }
+    try {
+      const history = room.messages.slice(-13).map(item => ({
+        role: item.isBot ? "assistant" : "user",
+        content: item.isBot ? item.text : item.username + ": " + item.text
+      }));
+      const model = process.env.CF_CHAT_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+      const endpoint = "https://api.cloudflare.com/client/v4/accounts/" + process.env.CF_ACCOUNT_ID + "/ai/run/" + model;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + process.env.CF_API_TOKEN, "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: [
+          { role: "system", content: "You are Sammu AI, a friendly assistant inside a shared multiplayer game chat. Reply naturally and concisely, use recent room conversation context, and help players interact. Keep replies teen-safe: no dangerous instructions, wrongdoing, sexual content, or requests for private information. You can speak English or casual Hinglish. Everyone in the room can see your reply." },
+          ...history,
+          { role: "user", content: "Reply to " + socket.data.username + "'s request: " + prompt }
+        ] }),
+        signal: AbortSignal.timeout(25000)
+      });
+      if (!response.ok) throw new Error("AI provider returned " + response.status);
+      const data = await response.json();
+      const reply = String(data.result && (data.result.response || data.result.text) || "").trim();
+      if (!reply) throw new Error("Empty AI response");
+      const botMessage = { username: "Sammu AI", text: reply.slice(0, 1800), createdAt: nowIso(), isBot: true };
+      room.messages.push(botMessage);
+      if (room.messages.length > 100) room.messages.splice(0, room.messages.length - 100);
+      io.to(roomKey).emit("message", botMessage);
+    } catch (error) {
+      console.error("Sammu AI chat:", error.message);
+      io.to(roomKey).emit("chatError", "Sammu AI couldn't reply right now. Try again in a moment.");
+    }
   });
   socket.on("disconnect", () => {
     for (const roomKey of socket.rooms) {
