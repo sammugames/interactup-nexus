@@ -10,8 +10,11 @@ const { Server } = require("socket.io");
 
 const PORT = Number(process.env.PORT || 3000);
 const app = express();
-// Cloudflare Tunnel is the single reverse-proxy hop in front of this app.
-app.set("trust proxy", 1);
+// Trust the single Cloudflare Tunnel reverse-proxy hop so express-rate-limit
+// can safely read the forwarded client IP. Set TRUST_PROXY_HOPS only if the
+// deployment has a different, known proxy chain.
+const TRUST_PROXY_HOPS = Number(process.env.TRUST_PROXY_HOPS || 1);
+app.set("trust proxy", TRUST_PROXY_HOPS);
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.APP_ORIGIN || false }, maxHttpBufferSize: 1e6 });
 app.disable("x-powered-by");
@@ -39,9 +42,24 @@ function addRoom(data) {
   rooms.set(room.id, room);
   return room;
 }
-addRoom({ slug: "cosmic-hangout", name: "Cosmic Hangout", description: "Meet explorers from across the universe.", icon: "🌌" });
-addRoom({ slug: "game-lounge", name: "Game Lounge", description: "Talk games, share tips and find teammates.", icon: "🎮" });
-addRoom({ slug: "chill-zone", name: "Chill Zone", description: "A relaxed place to say hello.", icon: "✨" });
+[
+  ["cosmic-hangout","Cosmic Hangout","Meet explorers and make new friends.","🌌"],
+  ["game-lounge","Game Lounge","Find teammates, share tips and talk games.","🎮"],
+  ["chill-zone","Chill Zone","A relaxed corner to hang out and unwind.","✨"],
+  ["dino-planet","Dino Planet","A prehistoric world for dinosaur fans.","🦖"],
+  ["anime-universe","Anime Universe","Discuss favourite shows, characters and worlds.","🌸"],
+  ["music-room","Music Room","Share tracks and discover new sounds.","🎧"],
+  ["meme-station","Meme Station","Bring your funniest clean memes and jokes.","😂"],
+  ["builders-bay","Builders Bay","Show projects, ideas, art and creations.","🛠️"],
+  ["space-explorers","Space Explorers","Discover galaxies, planets and cosmic mysteries.","🪐"],
+  ["sports-arena","Sports Arena","Talk matches, teams and friendly challenges.","🏆"],
+  ["pixel-arcade","Pixel Arcade","Retro games, high scores and arcade vibes.","👾"],
+  ["art-galaxy","Art Galaxy","Share sketches, designs and creative inspiration.","🎨"],
+  ["book-nook","Book Nook","A quiet place for stories and reading recommendations.","📚"],
+  ["tech-lab","Tech Lab","Explore coding, gadgets and cool technology.","💡"],
+  ["pet-paradise","Pet Paradise","Share pet stories and adorable animal moments.","🐾"],
+  ["global-square","Global Square","Meet the wider SammuVerse community.","🌍"]
+].forEach(([slug,name,description,icon]) => addRoom({ slug,name,description,icon }));
 const roomView = room => ({
   id: room.id, name: room.name, description: room.description || "", visibility: "public",
   icon: room.icon || "◈", members: io.sockets.adapter.rooms.get("room:" + room.id)?.size || 0
