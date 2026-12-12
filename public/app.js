@@ -62,7 +62,7 @@
   function showPage(page) {
     $$(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
     $$(".nav-link").forEach(el => el.classList.toggle("active", el.dataset.page === page));
-    $("#pageTitle").textContent = ({ home: "Home", servers: "Servers", games: "Game World", friends: "Friends", leaderboard: "Leaderboards", notifications: "Notifications", profile: "My Profile", admin: "Admin Hub" })[page] || "Home";
+    $("#pageTitle").textContent = ({ home: "Home", servers: "Servers", games: "Game World", friends: "Friends", leaderboard: "Leaderboards", notifications: "Notifications", profile: "My Profile", avatar: "Avatar Studio", admin: "Admin Hub" })[page] || "Home";
     $("#sidebar").classList.remove("open");
     if (page === "servers") loadRooms();
     if (page === "games") loadGames();
@@ -288,6 +288,59 @@
       reports.reports.forEach(report => { const row = document.createElement("div"); row.className = "notif-row"; row.textContent = report.targetType + " · " + report.reason; target.append(row); });
     } catch (e) { $("#adminPanel").textContent = e.message; }
   }
+  const avatarDesign = { suit: "#a78bfa", type: "human", visor: "clear", name: "" };
+  function renderAvatarDesign() {
+    const preview = $("#characterPreview");
+    preview.style.setProperty("--suit", avatarDesign.suit);
+    preview.dataset.type = avatarDesign.type;
+    preview.dataset.visor = avatarDesign.visor;
+    $("#avatarPreviewName").textContent = (avatarDesign.name || state.user?.username || state.guestName || "EXPLORER").toUpperCase();
+    $("#suitSwatches .color-swatch").forEach(b => b.classList.toggle("selected", b.dataset.color === avatarDesign.suit));
+    $("#avatarTypes .type-choice").forEach(b => b.classList.toggle("selected", b.dataset.type === avatarDesign.type));
+    $("#visorChoices .visor-choice").forEach(b => b.classList.toggle("selected", b.dataset.visor === avatarDesign.visor));
+  }
+  function loadAvatarDesign() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("sammu-avatar-design") || "null");
+      if (saved && typeof saved === "object") Object.assign(avatarDesign, {
+        suit: /^#[0-9a-f]{6}$/i.test(saved.suit || "") ? saved.suit : "#a78bfa",
+        type: ["human","dino","robot","alien"].includes(saved.type) ? saved.type : "human",
+        visor: ["clear","blue","gold"].includes(saved.visor) ? saved.visor : "clear",
+        name: String(saved.name || "").slice(0,18)
+      });
+    } catch {}
+    $("#avatarNameInput").value = avatarDesign.name;
+    renderAvatarDesign();
+  }
+  $("#suitSwatches").addEventListener("click", e => {
+    const button = e.target.closest("[data-color]"); if (!button) return;
+    avatarDesign.suit = button.dataset.color; renderAvatarDesign();
+  });
+  $("#avatarTypes").addEventListener("click", e => {
+    const button = e.target.closest("[data-type]"); if (!button) return;
+    avatarDesign.type = button.dataset.type; renderAvatarDesign();
+  });
+  $("#visorChoices").addEventListener("click", e => {
+    const button = e.target.closest("[data-visor]"); if (!button) return;
+    avatarDesign.visor = button.dataset.visor; renderAvatarDesign();
+  });
+  $("#avatarNameInput").addEventListener("input", e => {
+    avatarDesign.name = e.target.value.replace(/[^a-zA-Z0-9 _-]/g, "").slice(0,18);
+    renderAvatarDesign();
+  });
+  $("#avatarReset").addEventListener("click", () => {
+    Object.assign(avatarDesign, { suit:"#a78bfa", type:"human", visor:"clear", name:"" });
+    $("#avatarNameInput").value = ""; renderAvatarDesign();
+  });
+  $("#saveAvatarBtn").addEventListener("click", () => {
+    try {
+      localStorage.setItem("sammu-avatar-design", JSON.stringify(avatarDesign));
+      $("#avatarSaveNote").textContent = "Explorer look saved on this device. Firebase cloud sync can be added once the web app config is connected.";
+      toast("Explorer look saved ✦");
+    } catch { toast("Could not save this design on the device.", true); }
+  });
+  loadAvatarDesign();
+
   async function init() {
     try {
       const status = await api("/api/status");
