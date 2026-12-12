@@ -151,3 +151,20 @@ body{background:radial-gradient(ellipse at 78% 8%,#27205b55,transparent 36%),rad
   .portal-core{width:180px;height:180px}
   .portal-inner{width:154px;height:154px}
 }
+
+/* SammuVerse world portal cards — richer cinematic landscape treatment */
+.server-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.server-world-card{position:relative;min-height:335px;border-radius:22px;background:#0b0d1c;box-shadow:0 14px 38px #02030b99}
+.server-world-art{height:185px;isolation:isolate;background:radial-gradient(ellipse at 50% 115%,#8d72ff55,transparent 48%),linear-gradient(135deg,#10152e,#20204a 48%,#120e24)}
+.server-world-art:before{width:255px;height:100px;border:2px solid #d9d1ff44;box-shadow:0 0 25px #9d7aff33;transform:rotate(-23deg)}
+.server-world-art:after{width:320px;height:135px;border:1px solid #7edbff33;transform:rotate(28deg)}
+.server-world-orb{width:92px;height:92px;border-radius:50%;font-size:47px;background:radial-gradient(circle at 32% 28%,#ffffff66,#a58aff30 40%,#15142c 76%);border:1px solid #ffffff55;box-shadow:0 0 35px #a78bfa66, inset -12px -14px 25px #05061299;animation:worldHover 5s ease-in-out infinite}
+.server-world-art>small{font-size:8px;letter-spacing:2.5px}
+.server-world-card .server-info{padding:18px 19px 10px}
+.server-world-card .server-info b{font:600 19px "Space Grotesk";letter-spacing:-.4px}
+.server-world-card .server-info p{font-size:11px;min-height:34px}
+.server-world-footer{padding:12px 19px 17px}
+.server-world-footer .btn{padding:10px 14px;background:linear-gradient(110deg,#a78bfa,#5b81df);border:0;color:#fff}
+@keyframes worldHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(min-width:1450px){.server-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.server-world-card{min-height:355px}.server-world-art{height:205px}}
+@media(max-width:760px){.server-grid{grid-template-columns:1fr}.server-world-card{min-height:310px}.server-world-art{height:165px}}
