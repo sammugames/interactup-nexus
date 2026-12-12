@@ -49,15 +49,33 @@
     else { $("#friendsList").textContent = "Friends are unavailable without accounts."; $("#friendRequests").textContent = "You are playing in username-only mode."; }
   }
   function connectSocket() {
-    if (!window.io) return;
-    state.socket = io({ auth: { guestName: state.user?.username || state.guestName } });
+    if (!window.io) { $("#connectionText").textContent = "Chat unavailable"; return; }
+    if (state.socket) state.socket.disconnect();
+    state.socket = io({
+      auth: { guestName: state.user?.username || state.guestName },
+      reconnection: true, reconnectionAttempts: Infinity,
+      reconnectionDelay: 700, reconnectionDelayMax: 5000,
+      timeout: 12000, transports: ["websocket", "polling"]
+    });
     state.socket.on("connect", () => { $("#connectionText").textContent = "Universe connected"; });
-    state.socket.on("disconnect", () => { $("#connectionText").textContent = "Reconnecting"; });
-    state.socket.on("connect_error", () => { $("#connectionText").textContent = "Connection issue"; });
+    state.socket.on("disconnect", reason => { $("#connectionText").textContent = "Reconnecting"; if (reason === "io server disconnect") state.socket.connect(); });
+    state.socket.on("connect_error", error => { $("#connectionText").textContent = "Chat reconnecting"; console.warn("SAMMUVERSE socket connection:", error.message); });
     state.socket.on("message", message => { if (state.activeRoom) appendRoomMessage(message); });
     state.socket.on("roomPresence", data => { $("#chatRoomCount").textContent = data.count + " ONLINE"; });
     state.socket.on("chatError", message => toast(message, true));
     state.socket.on("notification", () => { if (state.user) loadNotifications(); });
+  }
+  function waitForSocket(timeout = 12000) {
+    if (state.socket?.connected) return Promise.resolve(true);
+    if (!state.socket) return Promise.resolve(false);
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = value => { if (settled) return; settled = true; clearTimeout(timer); state.socket?.off("connect", onConnect); resolve(value); };
+      const onConnect = () => finish(true);
+      const timer = setTimeout(() => finish(false), timeout);
+      state.socket.once("connect", onConnect);
+      state.socket.connect();
+    });
   }
   function showPage(page) {
     $$(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
@@ -144,7 +162,11 @@
     } catch (err) { toast(err.message, true); }
   });
   async function joinRoom(room) {
-    if (!state.socket?.connected) { toast("Connecting to the universe. Try again in a moment.", true); return; }
+    const joinButton = [...document.querySelectorAll(".server-world-card .btn")].find(button => button.textContent.includes("Enter world"));
+    if (joinButton) { joinButton.disabled = true; joinButton.textContent = "Connecting…"; }
+    const connected = await waitForSocket();
+    if (joinButton) { joinButton.disabled = false; joinButton.textContent = "Enter world ↗"; }
+    if (!connected) { toast("Chat server is unreachable. Check that the port 3000 server is running and refresh.", true); return; }
     state.activeRoom = room;
     $("#chatRoomName").textContent = room.name; $("#chatRoomDescription").textContent = room.description || "";
     $("#roomChatLog").replaceChildren(); openModal("chatModal");
