@@ -5,10 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/app/hf_cache
 
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir fastapi uvicorn[standard] pydantic \
-    torch --index-url https://pytorch.org && \
-    pip install --no-cache-dir transformers peft accelerate safetensors sentencepiece
+RUN pip install --no-cache-dir fastapi "uvicorn[standard]" pydantic && \
+    pip install --no-cache-dir torch --extra-index-url https://pytorch.org && \
+    pip install --no-cache-dir transformers peft accelerate safetensors sentencepiece huggingface_hub
 
 COPY server.py /app/server.py
 
